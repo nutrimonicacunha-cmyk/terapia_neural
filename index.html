@@ -1,0 +1,3892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terapia Neural - Login</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            min-height: 100vh;
+            background: white;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 28rem;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .therapy-selection h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+
+        .therapy-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .therapy-button {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid #e5e7eb;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .therapy-button:hover {
+            border-color: #d1d5db;
+        }
+
+        .therapy-button.active {
+            color: white;
+            border-color: transparent;
+        }
+
+        .therapy-button.active.alpha-waves { background-color: #3b82f6; }
+        .therapy-button.active.beta-waves { background-color: #ec4899; }
+        .therapy-button.active.gamma-waves { background-color: #b45309; }
+        .therapy-button.active.theta-waves { background-color: #10b981; }
+        .therapy-button.active.frequency-matching { background-color: #8b5cf6; }
+
+        .profile-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid #f3f4f6;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logout-button {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Sleep Sounds Modal */
+        .sleep-sounds-content {
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .sleep-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .close-sleep-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-sleep-modal:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .sleep-description {
+            background: #f0f9ff;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .sleep-description p {
+            color: #0369a1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .frequency-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .frequency-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .frequency-item:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1);
+        }
+
+        .frequency-item.playing {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .frequency-info h4 {
+            color: #1f2937;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .frequency-info p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            margin: 0 0 1rem 0;
+        }
+
+        .play-frequency-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .play-frequency-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .play-frequency-btn.playing {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .sleep-controls {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .volume-control label {
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .volume-control input {
+            flex: 1;
+        }
+
+        .volume-control span {
+            font-size: 0.875rem;
+            color: #6b7280;
+            min-width: 3rem;
+        }
+
+        .stop-all-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stop-all-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Intensive Protocol Modal */
+        .intensive-content {
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f59e0b;
+        }
+
+        .modal-header .modal-title {
+            color: #1f2937;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .important-warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .warning-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .warning-content h4 {
+            color: #92400e;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0 0 0.75rem 0;
+        }
+
+        .warning-content p {
+            color: #78350f;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .warning-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .intensive-sessions h4 {
+            color: #1f2937;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 1rem 0;
+        }
+
+        .intensive-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .intensive-item:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);
+        }
+
+        .intensive-item.playing {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .intensive-info {
+            flex: 1;
+        }
+
+        .intensive-info h4 {
+            color: #1f2937;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .intensive-info p {
+            color: #6b7280;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .intensive-info .duration {
+            color: #f59e0b;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .play-intensive-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .play-intensive-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .intensive-controls {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .intensive-controls .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .intensive-controls .volume-control label {
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .intensive-controls .volume-control input {
+            flex: 1;
+        }
+
+        .intensive-controls .volume-control span {
+            font-size: 0.875rem;
+            color: #6b7280;
+            min-width: 3rem;
+        }
+
+        .profile-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-info h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .frequency-status {
+            color: #6b7280;
+            margin: 0.25rem 0 0 0;
+            font-size: 0.9rem;
+        }
+
+        .frequency-highlight {
+            color: #10b981;
+            font-weight: 600;
+            background: #dcfce7;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.375rem;
+        }
+
+        .decibel-status {
+            color: #6b7280;
+            margin: 0.25rem 0 0 0;
+            font-size: 0.9rem;
+        }
+
+        .decibel-highlight {
+            color: #ef4444;
+            font-weight: 600;
+            background: #fee2e2;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.375rem;
+        }
+
+        .current-step {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            background: #f59e0b;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .step-status {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .step-content h4 {
+            color: #1f2937;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            color: #6b7280;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .step-progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .active-therapy {
+            margin-bottom: 2rem;
+        }
+
+        .therapy-duration {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 0.25rem;
+        }
+
+        .therapy-button.active .therapy-duration {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .completed-steps, .next-steps {
+            margin-bottom: 1.5rem;
+        }
+
+        .next-steps h4 {
+            color: #374151;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-item.completed {
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+
+        .step-item.upcoming {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .step-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-item.completed .step-icon {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-item.upcoming .step-icon {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        .step-info {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-subtitle {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .step-item.completed .step-title {
+            color: #065f46;
+        }
+
+        .treatment-plan {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e0f2fe;
+        }
+
+        .plan-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .plan-description {
+            color: #475569;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background-color: #e2e8f0;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            border-radius: 0.25rem;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            color: #64748b;
+            font-size: 0.75rem;
+            text-align: center;
+            margin: 0;
+        }
+
+        .therapy-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .therapy-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .therapy-button.active .therapy-description {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .frequency-control {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: #faf5ff;
+            border-radius: 0.75rem;
+            display: none;
+        }
+
+        .frequency-control.active {
+            display: block;
+        }
+
+        .frequency-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .frequency-range {
+            width: 100%;
+            height: 0.5rem;
+            background-color: #ddd6fe;
+            border-radius: 0.5rem;
+            appearance: none;
+            cursor: pointer;
+            margin-bottom: 0.25rem;
+        }
+
+        .frequency-range::-webkit-slider-thumb {
+            appearance: none;
+            width: 1rem;
+            height: 1rem;
+            background-color: #8b5cf6;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .frequency-range::-moz-range-thumb {
+            width: 1rem;
+            height: 1rem;
+            background-color: #8b5cf6;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .frequency-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .play-button {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .play-button:hover {
+            transform: scale(1.05);
+        }
+
+        .play-button.playing {
+            background-color: #ef4444;
+        }
+
+        .play-button.playing:hover {
+            background-color: #dc2626;
+        }
+
+        .play-button.paused {
+            background-color: #10b981;
+        }
+
+        .play-button.paused:hover {
+            background-color: #059669;
+        }
+
+        .timer {
+            margin-top: 1rem;
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            color: #374151;
+        }
+
+        .complete-session-button {
+            width: auto;
+            background-color: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .complete-session-button:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+        }
+
+        .complete-session-button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .volume-control, .duration-control {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .control-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .control-value {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .volume-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .volume-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #9ca3af;
+        }
+
+        .slider {
+            flex: 1;
+            height: 0.5rem;
+            background-color: #e5e7eb;
+            border-radius: 0.5rem;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 1rem;
+            height: 1rem;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 1rem;
+            height: 1rem;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .info-button {
+            width: 100%;
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-button:hover {
+            background-color: #2563eb;
+        }
+
+        .contact-button {
+            width: 100%;
+            background-color: #10b981;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .contact-button:hover {
+            background-color: #059669;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-width: 24rem;
+            width: 100%;
+            max-height: 24rem;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .info-section {
+            margin-bottom: 1rem;
+        }
+
+        .info-section h4 {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-section p {
+            font-size: 0.875rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .info-section ul {
+            font-size: 0.875rem;
+            color: #6b7280;
+            line-height: 1.5;
+            padding-left: 1rem;
+        }
+
+        .info-section li {
+            margin-bottom: 0.25rem;
+        }
+
+        .close-button {
+            width: 100%;
+            margin-top: 1.5rem;
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .close-button:hover {
+            background-color: #2563eb;
+        }
+
+        .upgrade-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upgrade-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .upgrade-message {
+            text-align: center;
+            color: #374151;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .pro-features {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pro-features h4 {
+            color: #1f2937;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pro-features ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pro-features li {
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pricing {
+            text-align: center;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .currency {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .period {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .upgrade-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .upgrade-button {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .upgrade-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        .close-upgrade-button {
+            width: 100%;
+            background: transparent;
+            color: #6b7280;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .close-upgrade-button:hover {
+            background-color: #f9fafb;
+            color: #374151;
+        }
+
+        /* Chat Modal Styles */
+        .chat-container {
+            max-width: 28rem;
+            width: 100%;
+            max-height: 32rem;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .doctor-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .doctor-avatar {
+            font-size: 2rem;
+        }
+
+        .doctor-details h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .status.online {
+            font-size: 0.8rem;
+            color: #dcfce7;
+        }
+
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .close-chat:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            max-height: 20rem;
+            background: #f9fafb;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            animation: fadeInMessage 0.3s ease-in-out;
+        }
+
+        @keyframes fadeInMessage {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-content {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .doctor-message .message-content {
+            background: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            margin-left: 0;
+            border-radius: 1rem 1rem 1rem 0.25rem;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            margin-left: auto;
+            border-radius: 1rem 1rem 0.25rem 1rem;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        .doctor-message .message-time {
+            text-align: left;
+        }
+
+        .chat-input-container {
+            display: flex;
+            padding: 1rem;
+            background: white;
+            border-radius: 0 0 1rem 1rem;
+            border-top: 1px solid #e5e7eb;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 1.5rem;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #10b981;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .send-button:hover {
+            transform: scale(1.1);
+        }
+
+        .send-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Audio Warning Modal Styles */
+        .audio-warning-content {
+            max-width: 22rem;
+            text-align: center;
+        }
+
+        .warning-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .warning-icon {
+            font-size: 3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .warning-message {
+            text-align: left;
+            margin-bottom: 1.5rem;
+            background: #fef3c7;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .warning-message p {
+            font-size: 0.95rem;
+            color: #92400e;
+            margin-bottom: 0.75rem;
+        }
+
+        .warning-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .warning-list li {
+            color: #78350f;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .warning-checkbox {
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.25rem;
+            background: white;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .checkbox-container input[type="checkbox"]:checked {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .checkbox-container input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.875rem;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .warning-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .proceed-button {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .proceed-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        .cancel-button {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .cancel-button:hover {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* Special Treatment Cards */
+        .special-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .special-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .special-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .intensive-card::before {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .sleep-card::before {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+
+        .special-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .card-badge {
+            background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .intensive-card .card-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .sleep-card .card-badge {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.025em;
+        }
+
+        .card-description {
+            color: #4b5563;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .card-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 0.375rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .intensive-card .feature {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .sleep-card .feature {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .special-card-button {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .intensive-button {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .intensive-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4);
+        }
+
+        .sleep-button {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+        }
+
+        .sleep-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Purchase Modal Styles */
+        .purchase-content {
+            max-width: 24rem;
+            text-align: center;
+        }
+
+        .purchase-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .purchase-icon {
+            font-size: 3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .purchase-info {
+            margin-bottom: 2rem;
+        }
+
+        .price-highlight {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 2px solid #22c55e;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-highlight::before {
+            content: '🔥';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .price-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #15803d;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-amount {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .currency {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #15803d;
+        }
+
+        .amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #15803d;
+        }
+
+        .cents {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #15803d;
+        }
+
+        .price-desc {
+            font-size: 0.9rem;
+            color: #16a34a;
+            font-weight: 500;
+        }
+
+        .purchase-description {
+            text-align: left;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .purchase-description p {
+            color: #374151;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+        }
+
+        .purchase-description p:last-child {
+            margin-bottom: 0;
+        }
+
+        .purchase-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .purchase-feature {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.375rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .purchase-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .buy-button {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .buy-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .cancel-purchase-button {
+            background: transparent;
+            color: #6b7280;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .cancel-purchase-button:hover {
+            background: #f9fafb;
+            color: #374151;
+        }
+
+        /* Login Page Styles */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .login-container {
+            max-width: 24rem;
+            width: 100%;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo-image {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .login-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1e3a5f;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .login-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            padding: 2.5rem;
+            border: 1px solid #f3f4f6;
+        }
+
+        .login-form h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .login-form p {
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: white;
+        }
+
+        .login-button {
+            width: 100%;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
+        }
+
+        .login-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(30, 58, 95, 0.4);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        /* Popup */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .popup.active {
+            display: flex;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 300px;
+            width: 90%;
+        }
+
+        .popup-content h3 {
+            font-size: 1.25rem;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .app-content {
+            display: none;
+        }
+
+        .app-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-circle">
+                    <div class="logo-head">
+                        <div class="head-shape"></div>
+                        <div class="head-neck"></div>
+                        <svg class="brain-wave" viewBox="0 0 30 20">
+                            <path class="wave-path" d="M2,10 Q8,5 12,10 T22,10 T28,10" />
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="login-title">TERAPIA<br>NEURAL</h1>
+                <p class="login-subtitle">Alinhamento de frequências cerebrais</p>
+            </div>
+
+            <div class="login-card">
+                <form class="login-form" id="loginForm">
+                    <h3>Bem-vindo de volta</h3>
+                    <p>Digite seu email para acessar sua terapia personalizada</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="seu@email.com"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Acessar Terapia Neural
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Content -->
+    <div class="app-content" id="appContent">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <h1>Terapia Neural</h1>
+                <p>Alinhamento de frequências cerebrais</p>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-icon">🧠</div>
+                    <div class="profile-info">
+                        <h3 id="userProfileTitle">Seu Perfil Neural</h3>
+                        <p id="patientName" class="patient-name" style="font-size: 0.9rem; color: #374151; margin: 0.25rem 0;">Paciente: <span id="patientNameValue">Carregando...</span></p>
+                        <p id="planInfo" class="plan-info" style="font-size: 0.85rem; color: #059669; font-weight: 600; margin: 0.25rem 0;">Plano: <span id="planValue">Carregando...</span></p>
+                        <p class="frequency-status">Frequência Desalinhada: <span id="frequencyHighlight" class="frequency-highlight">Carregando...</span></p>
+                        <p class="decibel-status">Grau de Desalinhamento: <span class="decibel-highlight">-5.3 dB</span></p>
+                    </div>
+                    <button class="logout-button" id="logoutButton">
+                        🚪 Sair
+                    </button>
+                </div>
+                <div class="treatment-plan">
+                    <div class="plan-title">📋 Plano Personalizado</div>
+                    <p class="plan-description">Escute as frequências abaixo por <strong>14 dias</strong> para realinhamento neural</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%"></div>
+                    </div>
+                    <p class="progress-text">Dia 7 de 21 • Continue assim! 💪</p>
+                </div>
+            </div>
+
+            <!-- Main Player Card -->
+            <div class="main-card">
+                <!-- Therapy Selection -->
+                <div class="therapy-selection">
+                    <h3>Plano de Tratamento - Passo a Passo:</h3>
+                    
+                    <!-- Current Step -->
+                    <div class="current-step">
+                        <div class="step-header">
+                            <span class="step-number">Passo 2</span>
+                            <span class="step-status">Em Andamento</span>
+                        </div>
+                        <div class="step-content">
+                            <h4>Escute 15 minutos de Ondas Beta</h4>
+                            <p class="step-description">Para aumentar concentração e reduzir ansiedade neural</p>
+                            <div class="step-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <span class="progress-label">3 de 5 sessões concluídas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Therapy -->
+                    <div class="active-therapy">
+                        <button class="therapy-button active beta-waves" data-therapy="beta-waves">
+                            <div class="therapy-name">🎵 Ondas Beta (14-30 Hz)</div>
+                            <div class="therapy-description">Concentração ativa e estado de alerta</div>
+                            <div class="therapy-duration">⏱️ 15 minutos recomendados</div>
+                        </button>
+                    </div>
+
+                    <!-- Completed Steps -->
+                    <div class="completed-steps">
+                        <div class="step-item completed">
+                            <div class="step-icon">✅</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo 1: Ondas Alfa (10 min)</div>
+                                <div class="step-subtitle">Concluído - 5/5 sessões</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Steps -->
+                    <div class="next-steps">
+                        <h4>Próximos Passos:</h4>
+                        <div class="step-item upcoming">
+                            <div class="step-icon">3</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo 3: Ondas Theta (20 min)</div>
+                                <div class="step-subtitle">Realinhamento da frequência desbalanceada</div>
+                            </div>
+                        </div>
+                        <div class="step-item upcoming">
+                            <div class="step-icon">4</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo 4: Ondas Gama (12 min)</div>
+                                <div class="step-subtitle">Consolidação e integração neural</div>
+                            </div>
+                        </div>
+                        <div class="step-item upcoming">
+                            <div class="step-icon">5</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo 5: Frequência Personalizada</div>
+                                <div class="step-subtitle">Calibração final individual</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="play-button paused" id="playButton">
+                        <span id="playIcon">▶</span>
+                    </button>
+                    <div class="timer" id="timer" style="display: none;">00:00</div>
+                    
+                    <!-- Botão Marcar como Concluído -->
+                    <button class="complete-session-button" id="completeSessionButton" style="display: none;">
+                        ✅ Marcar como Concluída
+                    </button>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="volume-control">
+                    <div class="control-header">
+                        <label class="control-label">Volume</label>
+                        <span class="control-value" id="volumeValue">30%</span>
+                    </div>
+                    <div class="volume-slider-container">
+                        <svg class="volume-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clip-rule="evenodd"></path>
+                        </svg>
+                        <input type="range" min="0" max="1" step="0.1" value="0.3" class="slider" id="volumeSlider">
+                        <svg class="volume-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Duration Setting -->
+                <div class="duration-control">
+                    <div class="control-header">
+                        <label class="control-label">Duração</label>
+                        <span class="control-value" id="durationValue">10 min</span>
+                    </div>
+                    <input type="range" min="1" max="60" value="10" class="slider" id="durationSlider">
+                </div>
+            </div>
+
+            <!-- Special Treatment Cards -->
+            <div class="special-cards">
+                <!-- Protocolo Intensivo Card -->
+                <div class="special-card intensive-card">
+                    <div class="card-header">
+                        <div class="card-icon">⚡</div>
+                        <div class="card-badge">INTENSIVO</div>
+                    </div>
+                    <h4 class="card-title">PROTOCOLO INTENSIVO 7 DIAS</h4>
+                    <p class="card-description">Frequências especiais para casos severos + rotina de exercícios auriculares que aceleram o realinhamento em até <strong>5x</strong></p>
+                    <div class="card-features">
+                        <span class="feature">🎯 Casos severos</span>
+                        <span class="feature">⏱️ 7 dias apenas</span>
+                        <span class="feature">⚡ 5x mais rápido</span>
+                    </div>
+                    <button class="special-card-button intensive-button">
+                        🚀 Acessar Protocolo Intensivo
+                    </button>
+                </div>
+
+                <!-- Frequência do Sono Card -->
+                <div class="special-card sleep-card">
+                    <div class="card-header">
+                        <div class="card-icon">🌙</div>
+                        <div class="card-badge">SONO</div>
+                    </div>
+                    <h4 class="card-title">FREQUÊNCIA DO SONO</h4>
+                    <p class="card-description">Sons calmantes contra o zumbido para dormir. Frequências específicas que reduzem a percepção do tinnitus durante o sono</p>
+                    <div class="card-features">
+                        <span class="feature">🛌 Para dormir</span>
+                        <span class="feature">🔇 Anti-zumbido</span>
+                        <span class="feature">😴 Relaxante</span>
+                    </div>
+                    <button class="special-card-button sleep-button">
+                        🌙 Acessar Sons do Sono
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info Button -->
+            <button class="info-button" id="infoButton">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                Informações sobre Terapia Neural
+            </button>
+
+            <!-- Contact Doctor Button -->
+            <button class="contact-button" id="contactButton">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+                </svg>
+                Entrar em contato com a Dra. Fabiana Carvalho
+            </button>
+
+            <!-- Info Modal -->
+            <div class="modal" id="infoModal">
+                <div class="modal-content">
+                    <h3 class="modal-title">Terapia Neural com Ondas Cerebrais</h3>
+                    <div class="info-section">
+                        <h4>Como funciona:</h4>
+                        <p>A terapia neural usa frequências específicas para sincronizar as ondas cerebrais e promover estados mentais desejados através do entrainment neural.</p>
+                    </div>
+                    <div class="info-section">
+                        <h4>Tipos de Ondas:</h4>
+                        <ul>
+                            <li><strong>Alfa (8-13 Hz):</strong> Relaxamento consciente</li>
+                            <li><strong>Beta (14-30 Hz):</strong> Concentração e alerta</li>
+                            <li><strong>Gama (30-100 Hz):</strong> Consciência elevada</li>
+                            <li><strong>Theta (4-8 Hz):</strong> Meditação profunda</li>
+                        </ul>
+                    </div>
+                    <div class="info-section">
+                        <h4>Dicas de uso:</h4>
+                        <ul>
+                            <li>Use fones de ouvido para melhor resultado</li>
+                            <li>Sessões de 15-30 minutos diários</li>
+                            <li>Siga o plano personalizado consistentemente</li>
+                            <li>Pratique em ambiente calmo e relaxado</li>
+                        </ul>
+                    </div>
+                    <div class="info-section">
+                        <h4>⚠️ Importante:</h4>
+                        <p>Este app é para bem-estar geral. Para questões médicas, consulte um profissional de saúde.</p>
+                    </div>
+                    <button class="close-button" id="closeModal">Fechar</button>
+                </div>
+            </div>
+
+            <!-- Upgrade Modal -->
+            <div class="modal" id="upgradeModal">
+                <div class="modal-content">
+                    <div class="upgrade-header">
+                        <div class="lock-icon">🔒</div>
+                        <h3 class="modal-title">Acesso Restrito</h3>
+                    </div>
+                    <div class="upgrade-content">
+                        <p class="upgrade-message">Sem acesso! Realize a compra do <strong>Plano Pro</strong> para ter acesso ao suporte direto da Dra. Fabiana Carvalho</p>
+                        
+                        <div class="pro-features">
+                            <h4>O Plano Pro inclui:</h4>
+                            <ul>
+                                <li>📱 Suporte direto via WhatsApp com a Dra. Fabiana</li>
+                                <li>🧠 Análise personalizada do seu perfil neural</li>
+                                <li>📊 Relatórios detalhados de progresso</li>
+                                <li>🎯 Planos de tratamento customizados</li>
+                                <li>⚡ Acesso prioritário a novas funcionalidades</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="pricing">
+                            <div class="price">
+                                <span class="currency">R$</span>
+                                <span class="amount">9</span>
+                                <span class="period">,90</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="upgrade-buttons">
+                        <button class="upgrade-button" id="upgradeButton">
+                            🚀 Fazer Upgrade para Pro
+                        </button>
+                        <button class="close-upgrade-button" id="closeUpgradeModal">
+                            Continuar com Plano Básico
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Sons do Sono -->
+    <div class="modal" id="sleepSoundsModal">
+        <div class="modal-content sleep-sounds-content">
+            <div class="sleep-header">
+                <h3 class="modal-title">🌙 Frequências de Cura para o Sono</h3>
+                <button class="close-sleep-modal" id="closeSleepModal">✕</button>
+            </div>
+            
+            <div class="sleep-description">
+                <p>Frequências especiais desenvolvidas para combater o zumbido durante o sono e promover regeneração neural profunda.</p>
+            </div>
+            
+            <div class="frequency-list">
+                <div class="frequency-item" data-frequency="1">
+                    <div class="frequency-info">
+                        <h4>Frequência Alpha Sleep (8.5 Hz)</h4>
+                        <p>Induz relaxamento profundo e prepara o cérebro para o sono reparador</p>
+                    </div>
+                    <button class="play-frequency-btn" data-audio="sonsdosono1.mp3">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="frequency-item" data-frequency="2">
+                    <div class="frequency-info">
+                        <h4>Frequência Delta Deep (2.3 Hz)</h4>
+                        <p>Promove sono profundo e regeneração celular durante a noite</p>
+                    </div>
+                    <button class="play-frequency-btn" data-audio="sonsdosono2.mp3">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="frequency-item" data-frequency="3">
+                    <div class="frequency-info">
+                        <h4>Frequência Theta Restore (6.8 Hz)</h4>
+                        <p>Restaura o equilíbrio neural e reduz a percepção do zumbido</p>
+                    </div>
+                    <button class="play-frequency-btn" data-audio="sonsdosono3.mp3">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="frequency-item" data-frequency="4">
+                    <div class="frequency-info">
+                        <h4>Frequência Gamma Healing (40.2 Hz)</h4>
+                        <p>Acelera a cura neural e sincroniza ondas cerebrais</p>
+                    </div>
+                    <button class="play-frequency-btn" data-audio="sonsdosono4.mp3">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="frequency-item" data-frequency="5">
+                    <div class="frequency-info">
+                        <h4>Frequência Beta Calm (12.1 Hz)</h4>
+                        <p>Mantém estado de calma consciente antes do adormecer</p>
+                    </div>
+                    <button class="play-frequency-btn" data-audio="sonsdosono5.mp3">▶️ Reproduzir</button>
+                </div>
+            </div>
+            
+            <div class="sleep-controls">
+                <div class="volume-control">
+                    <label>Volume:</label>
+                    <input type="range" id="sleepVolume" min="0" max="1" step="0.1" value="0.3">
+                    <span id="sleepVolumeValue">30%</span>
+                </div>
+                <button class="stop-all-btn" id="stopAllSounds">⏹️ Parar Todos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Compra Adicional -->
+    <div class="modal" id="purchaseModal">
+        <div class="modal-content purchase-content">
+            <div class="purchase-header">
+                <div class="purchase-icon" id="purchaseIcon">⚡</div>
+                <h3 class="modal-title" id="purchaseTitle">Adicional Disponível</h3>
+            </div>
+            
+            <div class="purchase-info">
+                <div class="price-highlight">
+                    <span class="price-label">Apenas</span>
+                    <div class="price-amount">
+                        <span class="currency">R$</span>
+                        <span class="amount" id="modalPriceAmount">49</span>
+                        <span class="cents" id="modalPriceCents">,90</span>
+                    </div>
+                    <span class="price-desc">adicional</span>
+                </div>
+                
+                <div class="purchase-description" id="purchaseDescription">
+                    <p><strong>Protocolo Intensivo 7 Dias</strong></p>
+                    <p>Frequências especiais para casos severos + rotina completa de exercícios auriculares.</p>
+                </div>
+                
+                <div class="purchase-features" id="purchaseFeatures">
+                    <span class="purchase-feature">🎯 Casos severos</span>
+                    <span class="purchase-feature">⏱️ 7 dias apenas</span>
+                    <span class="purchase-feature">⚡ 5x mais rápido</span>
+                </div>
+            </div>
+            
+            <div class="purchase-buttons">
+                <button class="buy-button" id="buyButton">
+                    💳 Comprar Agora
+                </button>
+                <button class="cancel-purchase-button" id="cancelPurchaseButton">
+                    Continuar sem adicional
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal do Protocolo Intensivo -->
+    <div class="modal" id="intensiveProtocolModal">
+        <div class="modal-content intensive-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🚀 PROTOCOLO INTENSIVO</h3>
+                <button class="close-modal" id="closeIntensiveModal">✕</button>
+            </div>
+            
+            <!-- Aviso Importante -->
+            <div class="important-warning">
+                <div class="warning-icon">⚠️</div>
+                <div class="warning-content">
+                    <h4>IMPORTANTE - INSTRUÇÃO DE USO</h4>
+                    <p><strong>O protocolo intensivo deve ser usado JUNTO com os áudios comuns do tratamento principal.</strong></p>
+                    <p>• Faça sua sessão normal do tratamento principal primeiro</p>
+                    <p>• Depois ouça 1 áudio intensivo por dia durante 7 dias</p>
+                    <p>• Cada áudio intensivo tem duração de 1 minuto</p>
+                </div>
+            </div>
+            
+            <!-- Áudios do Protocolo Intensivo -->
+            <div class="intensive-sessions">
+                <h4>Sessões do Protocolo (1 por dia):</h4>
+                
+                <div class="intensive-item" data-day="1">
+                    <div class="intensive-info">
+                        <h4>Dia 1 - Ativação Neural Inicial</h4>
+                        <p>Preparação do sistema nervoso para realinhamento intensivo</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo1.mp3" data-day="1">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="intensive-item" data-day="2">
+                    <div class="intensive-info">
+                        <h4>Dia 2 - Amplificação de Frequência</h4>
+                        <p>Intensificação das ondas neurais para acelerar resultados</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo2.mp3" data-day="2">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="intensive-item" data-day="3">
+                    <div class="intensive-info">
+                        <h4>Dia 3 - Sincronização Profunda</h4>
+                        <p>Harmonização avançada das ondas cerebrais desalinhadas</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo3.mp3" data-day="3">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="intensive-item" data-day="4">
+                    <div class="intensive-info">
+                        <h4>Dia 4 - Potencialização Neural</h4>
+                        <p>Maximização da capacidade de realinhamento neural</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo4.mp3" data-day="4">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="intensive-item" data-day="5">
+                    <div class="intensive-info">
+                        <h4>Dia 5 - Consolidação Avançada</h4>
+                        <p>Fixação e estabilização dos novos padrões neurais</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo5.mp3" data-day="5">▶️ Reproduzir</button>
+                </div>
+                
+                <div class="intensive-item" data-day="6">
+                    <div class="intensive-info">
+                        <h4>Dia 6 - Finalização e Otimização</h4>
+                        <p>Últimos ajustes para resultados máximos permanentes</p>
+                        <span class="duration">⏱️ 1 minuto</span>
+                    </div>
+                    <button class="play-intensive-btn" data-audio="intensivo6.mp3" data-day="6">▶️ Reproduzir</button>
+                </div>
+            </div>
+            
+            <div class="intensive-controls">
+                <div class="volume-control">
+                    <label>Volume:</label>
+                    <input type="range" id="intensiveVolume" min="0" max="1" step="0.1" value="0.3">
+                    <span id="intensiveVolumeValue">30%</span>
+                </div>
+                <button class="stop-all-btn" id="stopAllIntensive">⏹️ Parar Áudio</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup de Loading -->
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <h3>Verificando acesso...</h3>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <!-- Popup de Erro -->
+    <div class="popup" id="errorPopup">
+        <div class="popup-content">
+            <h3 id="errorTitle">Erro</h3>
+            <p id="errorMessage">Mensagem de erro</p>
+            <button class="login-button" onclick="closeErrorPopup()" style="margin-top: 1rem;">Tentar Novamente</button>
+        </div>
+    </div>
+
+    <!-- Modal de Aviso do Áudio -->
+    <div class="modal" id="audioWarningModal">
+        <div class="modal-content audio-warning-content">
+            <div class="warning-header">
+                <div class="warning-icon">🔊</div>
+                <h3 class="modal-title">Importante!</h3>
+            </div>
+            
+            <div class="warning-message">
+                <p><strong>Para ouvir os sons de tratamento:</strong></p>
+                <ul class="warning-list">
+                    <li>📱 <strong>Tire seu celular do modo silencioso</strong></li>
+                    <li>🎧 Use fones de ouvido para melhor resultado</li>
+                    <li>🔊 Ajuste o volume conforme necessário</li>
+                </ul>
+            </div>
+            
+            <div class="warning-checkbox">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="dontShowAgainCheckbox">
+                    <span class="checkmark"></span>
+                    Não me avise mais
+                </label>
+            </div>
+            
+            <div class="warning-buttons">
+                <button class="proceed-button" id="proceedAudio">
+                    ✅ Entendi, iniciar áudio
+                </button>
+                <button class="cancel-button" id="cancelAudio">
+                    ❌ Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONFIGURAÇÕES DO SUPABASE ==========
+        const SUPABASE_URL = 'https://pdvzuxmszxyjhnctsajc.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkdnp1eG1zenh5amhuY3RzYWpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUwMTEwNDAsImV4cCI6MjA3MDU4NzA0MH0.WOQI3ognSxjiM6W8muLuPc0SVinKOp9S0pcHCRCphGw';
+        
+        // Inicializar Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // Estado do usuário
+        let currentUser = null;
+        let userProgress = null;
+        
+        // Estado da aplicação
+        let isPlaying = false;
+        let volume = 0.3;
+        let selectedTherapy = 'alpha-waves'; // Começa sempre com Alfa (Passo 1)
+        let customFrequency = 440;
+        let userPersonalizedFrequency = null; // Frequência personalizada do usuário
+        let duration = 10; // Duração varia por passo
+        let timeRemaining = 0;
+        let oscillator = null;
+        let noise = null;
+        let timerInterval = null;
+        
+        // ========== SISTEMA DE PROGRESSO ==========
+        
+        // Estrutura dos passos do tratamento
+        const TREATMENT_STEPS = {
+            1: {
+                name: 'Ondas Alfa (8-13 Hz)',
+                therapy: 'alpha-waves',
+                duration: 5, // 5 minutos
+                description: 'Relaxamento inicial e preparação neural',
+                sessions: 2, // 2 sessões para completar
+                audioFile: 'White Noise (1 minute).mp3'
+            },
+            2: {
+                name: 'Ondas Beta (14-30 Hz)', 
+                therapy: 'beta-waves',
+                duration: 7, // 7 minutos
+                description: 'Concentração ativa e estado de alerta',
+                sessions: 3, // 3 sessões para completar
+                audioFile: 'Pink Noise.mp3'
+            },
+            3: {
+                name: 'Ondas Theta (4-8 Hz)',
+                therapy: 'theta-waves', 
+                duration: 10, // 10 minutos
+                description: 'Realinhamento da frequência desbalanceada',
+                sessions: 2, // 2 sessões para completar
+                audioFile: 'Brown Noise [1 Minute].mp3'
+            }
+        };
+
+        // Elementos DOM - declarar após o DOM estar carregado
+        let loginPage, appContent, loginForm, playButton, playIcon, timer, volumeSlider, volumeValue;
+        let durationSlider, durationValue;
+        let therapyButtons, infoButton, infoModal, closeModal, contactButton, upgradeModal, closeUpgradeModal, upgradeButton;
+        let completeSessionButton;
+        let audioWarningModal, proceedAudio, cancelAudio, dontShowAgainCheckbox;
+        let intensiveButton, sleepButton;
+        let purchaseModal, purchaseIcon, purchaseTitle, purchaseDescription, buyButton, closePurchaseModal;
+        let modalPriceAmount, modalPriceCents;
+        let logoutButton;
+        let sleepSoundsModal, closeSleepModal, sleepVolume, sleepVolumeValue, stopAllSounds;
+        let playFrequencyButtons;
+        let intensiveProtocolModal, closeIntensiveModal, intensiveVolume, intensiveVolumeValue, stopAllIntensive;
+        let playIntensiveButtons;
+
+        // ========== FUNÇÕES DE COOKIES E PROGRESSO ==========
+        
+        // Funções de cookies para aviso de áudio
+        function shouldShowAudioWarning() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'hideAudioWarning') {
+                    return value !== 'true';
+                }
+            }
+            return true; // Mostrar por padrão
+        }
+        
+        function setAudioWarningPreference(hide) {
+            const expiryDate = new Date();
+            expiryDate.setFullYear(expiryDate.getFullYear() + 1); // 1 ano
+            document.cookie = `hideAudioWarning=${hide}; expires=${expiryDate.toUTCString()}; path=/`;
+        }
+        
+        // Salvar progresso nos cookies
+        function saveProgress(userEmail, progressData) {
+            const cookieName = `progress_${userEmail.replace(/[@.]/g, '_')}`;
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 365); // 1 ano de validade
+            
+            document.cookie = `${cookieName}=${JSON.stringify(progressData)}; expires=${expiryDate.toUTCString()}; path=/`;
+        }
+        
+        // Carregar progresso dos cookies
+        function loadProgress(userEmail) {
+            const cookieName = `progress_${userEmail.replace(/[@.]/g, '_')}`;
+            const cookies = document.cookie.split(';');
+            
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === cookieName) {
+                    try {
+                        return JSON.parse(value);
+                    } catch (e) {
+                        console.error('Erro ao parsear progresso:', e);
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+        
+        // Inicializar progresso do usuário
+        function initializeProgress(userEmail) {
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+            let progress = loadProgress(userEmail);
+            
+            if (!progress) {
+                // Primeiro acesso - criar progresso inicial
+                progress = {
+                    startDate: today,
+                    currentDay: 1,
+                    currentStep: 1,
+                    steps: {
+                        1: { completedSessions: 0, isCompleted: false },
+                        2: { completedSessions: 0, isCompleted: false },
+                        3: { completedSessions: 0, isCompleted: false }
+                    },
+                    lastSessionDate: today
+                };
+            } else {
+                // Calcular dia atual baseado na data de início
+                const startDate = new Date(progress.startDate);
+                const todayDate = new Date(today);
+                const diffTime = Math.abs(todayDate - startDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                progress.currentDay = Math.min(diffDays, 14); // Máximo 14 dias (3 passos)
+            }
+            
+            saveProgress(userEmail, progress);
+            return progress;
+        }
+        
+        // Completar sessão
+        function completeSession() {
+            if (!userProgress || !currentUser) return;
+            
+            const currentStep = userProgress.currentStep;
+            const stepConfig = TREATMENT_STEPS[currentStep];
+            
+            // Incrementar sessões completadas
+            userProgress.steps[currentStep].completedSessions++;
+            
+            // Verificar se o passo foi completado
+            if (userProgress.steps[currentStep].completedSessions >= stepConfig.sessions) {
+                userProgress.steps[currentStep].isCompleted = true;
+                
+                // Avançar para próximo passo se disponível
+                if (currentStep < 3) {
+                    userProgress.currentStep = currentStep + 1;
+                    showStepCompletedMessage(currentStep);
+                } else {
+                    showTreatmentCompletedMessage();
+                }
+            }
+            
+            // Atualizar data da última sessão
+            userProgress.lastSessionDate = new Date().toISOString().split('T')[0];
+            
+            // Salvar progresso
+            saveProgress(currentUser.email, userProgress);
+            
+            // Atualizar interface
+            updateProgressInterface();
+        }
+        
+        // Mostrar mensagem de passo completado
+        function showStepCompletedMessage(completedStep) {
+            const stepName = TREATMENT_STEPS[completedStep].name;
+            const nextStepName = TREATMENT_STEPS[completedStep + 1].name;
+            
+            showError('Parabéns! 🎉', `Você completou o ${stepName}!\n\nPróximo passo: ${nextStepName}`);
+        }
+        
+        // Mostrar mensagem de tratamento completado
+        function showTreatmentCompletedMessage() {
+            showTreatmentCompletedPopup();
+        }
+        
+        // Função para mostrar popup de tratamento completado com opção de reiniciar
+        function showTreatmentCompletedPopup() {
+            document.getElementById('errorTitle').textContent = 'Tratamento Concluído! 🏆';
+            document.getElementById('errorMessage').textContent = 'Parabéns! Você completou todos os passos do seu tratamento neural personalizado!\n\nDeseja iniciar um novo ciclo de tratamento?';
+            
+            // Limpar todos os botões e containers existentes
+            const buttonContainer = document.querySelector('#errorPopup .popup-content');
+            const existingElements = buttonContainer.querySelectorAll('button, div[style*="display: flex"]');
+            existingElements.forEach(element => element.remove());
+            
+            // Criar container para os botões
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.style.display = 'flex';
+            buttonsContainer.style.gap = '1rem';
+            buttonsContainer.style.marginTop = '1rem';
+            buttonsContainer.style.justifyContent = 'center';
+            
+            // Botão para reiniciar tratamento
+            const restartButton = document.createElement('button');
+            restartButton.className = 'login-button';
+            restartButton.textContent = 'Iniciar Novo Ciclo';
+            restartButton.style.backgroundColor = '#4CAF50';
+            restartButton.onclick = function() {
+                restartTreatment();
+                closeErrorPopup();
+            };
+            
+            // Botão para fechar
+            const closeButton = document.createElement('button');
+            closeButton.className = 'login-button';
+            closeButton.textContent = 'Fechar';
+            closeButton.style.backgroundColor = '#666';
+            closeButton.onclick = closeErrorPopup;
+            
+            buttonsContainer.appendChild(restartButton);
+            buttonsContainer.appendChild(closeButton);
+            buttonContainer.appendChild(buttonsContainer);
+            
+            document.getElementById('errorPopup').classList.add('active');
+        }
+        
+        // Função para reiniciar o tratamento
+        function restartTreatment() {
+            if (!currentUser) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Resetar completamente o progresso
+            userProgress = {
+                startDate: today,
+                currentDay: 1,
+                currentStep: 1,
+                steps: {
+                    1: { completedSessions: 0, isCompleted: false },
+                    2: { completedSessions: 0, isCompleted: false },
+                    3: { completedSessions: 0, isCompleted: false }
+                },
+                lastSessionDate: today
+            };
+            
+            // Salvar o novo progresso
+            saveProgress(currentUser.email, userProgress);
+            
+            // Reconfigurar a terapia para o primeiro passo
+            setCurrentTherapyFromProgress();
+            
+            // Atualizar interface
+            updateProgressInterface();
+            
+            // Mostrar mensagem de confirmação
+            setTimeout(() => {
+                showError('Novo Ciclo Iniciado! 🚀', 'Seu tratamento foi reiniciado. Você está de volta ao Passo 1. Boa sorte!');
+            }, 500);
+        }
+
+        // ========== FUNÇÕES DO SUPABASE ==========
+        
+        // Verificar se email é de um comprador usando Edge Function
+        async function verifyBuyer(email) {
+            const url = `${SUPABASE_URL}/functions/v1/verify-buyer`;
+            console.log('🔗 Tentando acessar:', url);
+            console.log('📧 Email:', email);
+            
+            try {
+                console.log('📡 Fazendo requisição...');
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                console.log('📊 Status da resposta:', response.status);
+                console.log('✅ Response OK:', response.ok);
+
+                const result = await response.json();
+                console.log('📦 Resultado:', result);
+                
+                if (!response.ok) {
+                    console.error('❌ Erro na resposta:', result);
+                    return { success: false, message: result.message || 'Erro na verificação' };
+                }
+
+                console.log('🎉 Sucesso:', result);
+                return result;
+                
+            } catch (error) {
+                console.error('💥 Erro na verificação:', error);
+                console.error('💥 Detalhes do erro:', error.message);
+                console.error('💥 Stack:', error.stack);
+                return { success: false, message: 'Erro de conexão. Tente novamente.' };
+            }
+        }
+        
+        // Função para mostrar popup de erro
+        function showError(title, message) {
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorPopup').classList.add('active');
+        }
+        
+        // Função para fechar popup de erro
+        function closeErrorPopup() {
+            document.getElementById('errorPopup').classList.remove('active');
+            
+            // Restaurar botão padrão caso tenha sido modificado
+            setTimeout(() => {
+                restoreDefaultErrorPopupButton();
+            }, 300);
+        }
+        
+        // Função para restaurar o botão padrão do popup de erro
+        function restoreDefaultErrorPopupButton() {
+            const buttonContainer = document.querySelector('#errorPopup .popup-content');
+            const existingButtons = buttonContainer.querySelectorAll('button, div');
+            
+            // Remover botões/containers existentes (exceto se for o botão padrão)
+            existingButtons.forEach(element => {
+                if (element.tagName === 'DIV' || 
+                    (element.tagName === 'BUTTON' && element.textContent !== 'Tentar Novamente')) {
+                    element.remove();
+                }
+            });
+            
+            // Adicionar botão padrão se não existir
+            if (!buttonContainer.querySelector('button')) {
+                const defaultButton = document.createElement('button');
+                defaultButton.className = 'login-button';
+                defaultButton.textContent = 'Tentar Novamente';
+                defaultButton.onclick = closeErrorPopup;
+                defaultButton.style.marginTop = '1rem';
+                buttonContainer.appendChild(defaultButton);
+            }
+        }
+        
+        // Função para mostrar o app após login bem-sucedido
+        function showApp(userData) {
+            // Salvar email no localStorage para manter login
+            localStorage.setItem('userEmail', userData.email);
+            
+            // Atualizar informações do usuário
+            currentUser = userData;
+            document.getElementById('patientNameValue').textContent = userData.nome;
+            document.getElementById('planValue').textContent = userData.planoEfetivo || userData.plano;
+            
+            // Personalizar frequência desalinhada
+            const frequencyElement = document.getElementById('frequencyHighlight');
+            frequencyElement.textContent = `${userData.tipoOndaDesalinhada} (${userData.frequenciaDesalinhada})`;
+            
+            // Extrair valor numérico da frequência (ex: "6.5 Hz" -> 6.5)
+            const frequencyMatch = userData.frequenciaDesalinhada.match(/(\d+\.?\d*)/);
+            if (frequencyMatch) {
+                userPersonalizedFrequency = parseFloat(frequencyMatch[1]);
+            }
+            
+            // Atualizar cor da frequência baseada no tipo de onda
+            updateFrequencyHighlightColor(userData.tipoOndaDesalinhada);
+            
+            // ========== CONFIGURAR PERMISSÕES ==========
+            // Configurar interface baseado nas permissões do usuário
+            configureUserInterface(userData);
+            
+            // ========== INICIALIZAR PROGRESSO ==========
+            // Carregar/inicializar progresso do usuário
+            userProgress = initializeProgress(userData.email);
+            
+            // Configurar terapia atual baseada no progresso
+            setCurrentTherapyFromProgress();
+            
+            // Atualizar interface com progresso atual
+            updateProgressInterface();
+            
+            // Esconder login e mostrar app
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appContent').style.display = 'block';
+            
+            // Configurar botão de logout
+            setupLogout();
+            
+            // Inicializar app
+            initApp();
+        }
+        
+        // ========== FUNÇÕES DE LOGIN PERSISTENTE ==========
+        
+        // Verificar se existe login salvo
+        async function checkExistingLogin() {
+            const savedEmail = localStorage.getItem('userEmail');
+            if (savedEmail) {
+                console.log('📧 Email salvo encontrado:', savedEmail);
+                // Tentar fazer login automático
+                const result = await verifyBuyer(savedEmail);
+                if (result.success) {
+                    console.log('✅ Login automático realizado!');
+                    showApp(result.user);
+                } else {
+                    console.log('❌ Login salvo inválido, removendo...');
+                    localStorage.removeItem('userEmail');
+                }
+            }
+        }
+        
+        // Configurar botão de logout
+        function setupLogout() {
+            logoutButton.addEventListener('click', () => {
+                // Limpar dados salvos
+                localStorage.removeItem('userEmail');
+                currentUser = null;
+                userProgress = null;
+                
+                // Parar áudio se estiver tocando
+                if (isPlaying) {
+                    stopAudio();
+                }
+                
+                // Voltar para tela de login
+                document.getElementById('appContent').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'block';
+                
+                // Limpar formulário
+                document.getElementById('email').value = '';
+                
+                console.log('🚪 Logout realizado!');
+            });
+        }
+        
+        // Função para atualizar cor da frequência baseada no tipo
+        function updateFrequencyHighlightColor(tipoOnda) {
+            const frequencyElement = document.getElementById('frequencyHighlight');
+            
+            // Remover classes de cor existentes
+            frequencyElement.className = 'frequency-highlight';
+            
+            // Adicionar cor baseada no tipo de onda
+            switch(tipoOnda.toLowerCase()) {
+                case 'alfa':
+                case 'alpha':
+                    frequencyElement.style.backgroundColor = '#dbeafe';
+                    frequencyElement.style.color = '#1d4ed8';
+                    break;
+                case 'beta':
+                    frequencyElement.style.backgroundColor = '#fce7f3';
+                    frequencyElement.style.color = '#be185d';
+                    break;
+                case 'gama':
+                case 'gamma':
+                    frequencyElement.style.backgroundColor = '#fef3c7';
+                    frequencyElement.style.color = '#92400e';
+                    break;
+                case 'theta':
+                    frequencyElement.style.backgroundColor = '#dcfce7';
+                    frequencyElement.style.color = '#166534';
+                    break;
+                default:
+                    frequencyElement.style.backgroundColor = '#f3e8ff';
+                    frequencyElement.style.color = '#7c3aed';
+            }
+        }
+        
+        // Configurar terapia atual baseada no progresso
+        function setCurrentTherapyFromProgress() {
+            if (!userProgress) return;
+            
+            const currentStep = userProgress.currentStep;
+            const stepConfig = TREATMENT_STEPS[currentStep];
+            
+            selectedTherapy = stepConfig.therapy;
+            duration = stepConfig.duration;
+            
+            console.log(`Passo atual: ${currentStep} - ${stepConfig.name} - ${duration}min`);
+        }
+        
+        // Atualizar interface com progresso atual
+        function updateProgressInterface() {
+            if (!userProgress || !currentUser) return;
+            
+            const currentStep = userProgress.currentStep;
+            const stepConfig = TREATMENT_STEPS[currentStep];
+            const stepProgress = userProgress.steps[currentStep];
+            
+            // Atualizar progresso geral (dias)
+            const progressPercent = Math.min((userProgress.currentDay / 14) * 100, 100);
+            document.querySelector('.progress-fill').style.width = `${progressPercent}%`;
+            document.querySelector('.progress-text').textContent = `Dia ${userProgress.currentDay} de 14 • Continue assim! 💪`;
+            
+            // Atualizar passo atual
+            document.querySelector('.step-number').textContent = `Passo ${currentStep}`;
+            document.querySelector('.current-step h4').textContent = `Escute ${stepConfig.duration} minutos de ${stepConfig.name}`;
+            document.querySelector('.step-description').textContent = stepConfig.description;
+            
+            // Atualizar progresso do passo
+            const stepPercent = Math.min((stepProgress.completedSessions / stepConfig.sessions) * 100, 100);
+            document.querySelector('.step-progress .progress-fill').style.width = `${stepPercent}%`;
+            document.querySelector('.progress-label').textContent = `${stepProgress.completedSessions} de ${stepConfig.sessions} sessões concluídas`;
+            
+            // Atualizar botão da terapia ativa
+            updateActiveTherapyButton(currentStep, stepConfig);
+            
+            // Atualizar passos completados e próximos
+            updateStepsList();
+            
+            // Atualizar controles de duração
+            updateDurationDisplay();
+        }
+        
+        // Atualizar botão da terapia ativa
+        function updateActiveTherapyButton(currentStep, stepConfig) {
+            // Remover classes ativas de todos os botões
+            document.querySelectorAll('.therapy-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Atualizar o botão ativo
+            const activeButton = document.querySelector('.active-therapy .therapy-button');
+            activeButton.className = `therapy-button active ${stepConfig.therapy}`;
+            activeButton.querySelector('.therapy-name').textContent = `🎵 ${stepConfig.name}`;
+            activeButton.querySelector('.therapy-description').textContent = stepConfig.description;
+            activeButton.querySelector('.therapy-duration').textContent = `⏱️ ${stepConfig.duration} minutos recomendados`;
+        }
+        
+        // Atualizar lista de passos
+        function updateStepsList() {
+            const completedStepsContainer = document.querySelector('.completed-steps');
+            const nextStepsContainer = document.querySelector('.next-steps');
+            
+            // Limpar containers
+            completedStepsContainer.innerHTML = '';
+            nextStepsContainer.innerHTML = '<h4>Próximos Passos:</h4>';
+            
+            // Adicionar passos completados
+            for (let stepNum = 1; stepNum <= 3; stepNum++) {
+                const stepConfig = TREATMENT_STEPS[stepNum];
+                const stepProgress = userProgress.steps[stepNum];
+                
+                if (stepProgress.isCompleted) {
+                    // Passo completado
+                    const completedStepHtml = `
+                        <div class="step-item completed">
+                            <div class="step-icon">✅</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo ${stepNum}: ${stepConfig.name}</div>
+                                <div class="step-subtitle">Concluído - ${stepConfig.sessions}/${stepConfig.sessions} sessões</div>
+                            </div>
+                        </div>
+                    `;
+                    completedStepsContainer.innerHTML += completedStepHtml;
+                } else if (stepNum > userProgress.currentStep) {
+                    // Próximos passos
+                    const upcomingStepHtml = `
+                        <div class="step-item upcoming">
+                            <div class="step-icon">${stepNum}</div>
+                            <div class="step-info">
+                                <div class="step-title">Passo ${stepNum}: ${stepConfig.name}</div>
+                                <div class="step-subtitle">${stepConfig.description}</div>
+                            </div>
+                        </div>
+                    `;
+                    nextStepsContainer.innerHTML += upcomingStepHtml;
+                }
+            }
+        }
+
+        // Aguardar DOM carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar elementos DOM
+            loginPage = document.getElementById('loginPage');
+            appContent = document.getElementById('appContent');
+            loginForm = document.getElementById('loginForm');
+            playButton = document.getElementById('playButton');
+            playIcon = document.getElementById('playIcon');
+            timer = document.getElementById('timer');
+            volumeSlider = document.getElementById('volumeSlider');
+            volumeValue = document.getElementById('volumeValue');
+            durationSlider = document.getElementById('durationSlider');
+            durationValue = document.getElementById('durationValue');
+            therapyButtons = document.querySelectorAll('.therapy-button');
+            infoButton = document.getElementById('infoButton');
+            infoModal = document.getElementById('infoModal');
+            closeModal = document.getElementById('closeModal');
+            contactButton = document.getElementById('contactButton');
+            upgradeModal = document.getElementById('upgradeModal');
+            closeUpgradeModal = document.getElementById('closeUpgradeModal');
+            upgradeButton = document.getElementById('upgradeButton');
+            completeSessionButton = document.getElementById('completeSessionButton');
+            audioWarningModal = document.getElementById('audioWarningModal');
+            proceedAudio = document.getElementById('proceedAudio');
+            cancelAudio = document.getElementById('cancelAudio');
+            dontShowAgainCheckbox = document.getElementById('dontShowAgainCheckbox');
+            intensiveButton = document.querySelector('.intensive-button');
+            sleepButton = document.querySelector('.sleep-button');
+            
+            // Purchase Modal elements
+            purchaseModal = document.getElementById('purchaseModal');
+            purchaseIcon = document.getElementById('purchaseIcon');
+            purchaseTitle = document.getElementById('purchaseTitle');
+            purchaseDescription = document.getElementById('purchaseDescription');
+            buyButton = document.getElementById('buyButton');
+            closePurchaseModal = document.getElementById('cancelPurchaseButton');
+            modalPriceAmount = document.getElementById('modalPriceAmount');
+            modalPriceCents = document.getElementById('modalPriceCents');
+            logoutButton = document.getElementById('logoutButton');
+            
+            // Sleep Sounds Modal elements
+            sleepSoundsModal = document.getElementById('sleepSoundsModal');
+            closeSleepModal = document.getElementById('closeSleepModal');
+            sleepVolume = document.getElementById('sleepVolume');
+            sleepVolumeValue = document.getElementById('sleepVolumeValue');
+            stopAllSounds = document.getElementById('stopAllSounds');
+            playFrequencyButtons = document.querySelectorAll('.play-frequency-btn');
+            
+            // Intensive Protocol Modal elements
+            intensiveProtocolModal = document.getElementById('intensiveProtocolModal');
+            closeIntensiveModal = document.getElementById('closeIntensiveModal');
+            intensiveVolume = document.getElementById('intensiveVolume');
+            intensiveVolumeValue = document.getElementById('intensiveVolumeValue');
+            stopAllIntensive = document.getElementById('stopAllIntensive');
+            playIntensiveButtons = document.querySelectorAll('.play-intensive-btn');
+
+            // Setup login e verificar se já está logado
+            setupLogin();
+            checkExistingLogin();
+        });
+
+        // Login functionality
+        function setupLogin() {
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const emailInput = document.getElementById('email');
+                const email = emailInput.value.trim();
+                
+                if (!email) {
+                    showError('Campo obrigatório', 'Por favor, digite seu email.');
+                    return;
+                }
+                
+                // Mostrar popup de loading
+                document.getElementById('popup').classList.add('active');
+                
+                try {
+                    // Verificar no Supabase
+                    const result = await verifyBuyer(email);
+                    
+                    // Esconder popup de loading
+                    document.getElementById('popup').classList.remove('active');
+                    
+                    if (result.success) {
+                        // Login bem-sucedido
+                        showApp(result.user);
+                    } else {
+                        // Email não encontrado ou inativo
+                        showError('Acesso Negado', result.message);
+                    }
+                    
+                } catch (error) {
+                    // Esconder popup de loading
+                    document.getElementById('popup').classList.remove('active');
+                    
+                    console.error('Erro no login:', error);
+                    showError('Erro de Conexão', 'Não foi possível verificar seu acesso. Verifique sua internet e tente novamente.');
+                }
+            });
+        }
+
+        // Configuração inicial
+        function initApp() {
+            updateVolumeDisplay();
+            updateDurationDisplay();
+            setupEventListeners();
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            playButton.addEventListener('click', togglePlayback);
+            
+            volumeSlider.addEventListener('input', (e) => {
+                volume = parseFloat(e.target.value);
+                updateVolume();
+                updateVolumeDisplay();
+            });
+            
+            durationSlider.addEventListener('input', (e) => {
+                if (!isPlaying) {
+                    duration = parseInt(e.target.value);
+                    updateDurationDisplay();
+                }
+            });
+            
+            therapyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (!isPlaying) {
+                        selectTherapy(button.dataset.therapy);
+                    }
+                });
+            });
+            
+            // Botão marcar como concluída
+            completeSessionButton.addEventListener('click', () => {
+                onSessionCompleted();
+                completeSessionButton.style.display = 'none';
+            });
+            
+            infoButton.addEventListener('click', () => {
+                infoModal.classList.add('active');
+            });
+            
+            closeModal.addEventListener('click', () => {
+                infoModal.classList.remove('active');
+            });
+            
+            contactButton.addEventListener('click', () => {
+                // Verificar se usuário tem acesso ao WhatsApp
+                if (hasWhatsAppAccess()) {
+                    // Tem acesso - Redirecionar para WhatsApp
+                    window.open('https://wa.me/5571992251091', '_blank');
+                } else {
+                    // Não tem acesso - Mostrar upgrade
+                    upgradeModal.classList.add('active');
+                }
+            });
+            
+            closeUpgradeModal.addEventListener('click', () => {
+                upgradeModal.classList.remove('active');
+            });
+            
+            upgradeButton.addEventListener('click', () => {
+                window.open('https://lastlink.com/p/CDA3F8932/checkout-payment/?planopro', '_blank');
+            });
+            
+            
+            infoModal.addEventListener('click', (e) => {
+                if (e.target === infoModal) {
+                    infoModal.classList.remove('active');
+                }
+            });
+            
+            upgradeModal.addEventListener('click', (e) => {
+                if (e.target === upgradeModal) {
+                    upgradeModal.classList.remove('active');
+                }
+            });
+            
+            // Audio Warning Modal event listeners
+            proceedAudio.addEventListener('click', async () => {
+                // Salvar preferência se checkbox marcado
+                if (dontShowAgainCheckbox.checked) {
+                    setAudioWarningPreference(true);
+                }
+                
+                // Fechar modal e iniciar áudio
+                audioWarningModal.classList.remove('active');
+                await startAudio();
+            });
+            
+            cancelAudio.addEventListener('click', () => {
+                audioWarningModal.classList.remove('active');
+            });
+            
+            audioWarningModal.addEventListener('click', (e) => {
+                if (e.target === audioWarningModal) {
+                    audioWarningModal.classList.remove('active');
+                }
+            });
+            
+            // Special Cards event listeners
+            intensiveButton.addEventListener('click', () => {
+                if (hasPermission('protocolo_intensivo')) {
+                    // Usuário tem acesso REAL - abrir modal do Protocolo Intensivo
+                    intensiveProtocolModal.classList.add('active');
+                } else {
+                    // Usuário NÃO tem acesso - mostrar modal de oferta/compra
+                    showPurchaseModal('intensive');
+                }
+            });
+            
+            sleepButton.addEventListener('click', () => {
+                if (hasPermission('sons_sono') || hasPermission('protocolo_intensivo')) {
+                    // Usuário tem acesso REAL - abrir modal de Sons do Sono
+                    sleepSoundsModal.classList.add('active');
+                } else {
+                    // Usuário NÃO tem acesso - mostrar modal de oferta/compra  
+                    showPurchaseModal('sleep');
+                }
+            });
+            
+            // Purchase Modal event listeners
+            closePurchaseModal.addEventListener('click', () => {
+                purchaseModal.classList.remove('active');
+            });
+            
+            // Click outside modal to close
+            purchaseModal.addEventListener('click', (e) => {
+                if (e.target === purchaseModal) {
+                    purchaseModal.classList.remove('active');
+                }
+            });
+            
+            // Sleep Sounds Modal event listeners
+            if (closeSleepModal) {
+                closeSleepModal.addEventListener('click', () => {
+                    sleepSoundsModal.classList.remove('active');
+                    stopAllSleepSounds();
+                });
+            }
+            
+            // Click outside modal to close
+            if (sleepSoundsModal) {
+                sleepSoundsModal.addEventListener('click', (e) => {
+                    if (e.target === sleepSoundsModal) {
+                        sleepSoundsModal.classList.remove('active');
+                        stopAllSleepSounds();
+                    }
+                });
+            }
+            
+            // Volume control for sleep sounds
+            if (sleepVolume) {
+                sleepVolume.addEventListener('input', (e) => {
+                    const volume = parseFloat(e.target.value);
+                    sleepVolumeValue.textContent = `${Math.round(volume * 100)}%`;
+                    updateSleepVolume(volume);
+                });
+            }
+            
+            // Stop all sounds button
+            if (stopAllSounds) {
+                stopAllSounds.addEventListener('click', () => {
+                    stopAllSleepSounds();
+                });
+            }
+            
+            // Play frequency buttons
+            if (playFrequencyButtons) {
+                playFrequencyButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const audioFile = button.getAttribute('data-audio');
+                        playSleepSound(audioFile, button);
+                    });
+                });
+            }
+            
+            // Intensive Protocol Modal event listeners
+            if (closeIntensiveModal) {
+                closeIntensiveModal.addEventListener('click', () => {
+                    intensiveProtocolModal.classList.remove('active');
+                    stopAllIntensiveSounds();
+                });
+            }
+            
+            // Click outside modal to close
+            if (intensiveProtocolModal) {
+                intensiveProtocolModal.addEventListener('click', (e) => {
+                    if (e.target === intensiveProtocolModal) {
+                        intensiveProtocolModal.classList.remove('active');
+                        stopAllIntensiveSounds();
+                    }
+                });
+            }
+            
+            // Volume control for intensive sounds
+            if (intensiveVolume) {
+                intensiveVolume.addEventListener('input', (e) => {
+                    const volume = parseFloat(e.target.value);
+                    intensiveVolumeValue.textContent = `${Math.round(volume * 100)}%`;
+                    updateIntensiveVolume(volume);
+                });
+            }
+            
+            // Stop all intensive sounds button
+            if (stopAllIntensive) {
+                stopAllIntensive.addEventListener('click', () => {
+                    stopAllIntensiveSounds();
+                });
+            }
+            
+            // Play intensive buttons
+            if (playIntensiveButtons) {
+                playIntensiveButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const audioFile = button.getAttribute('data-audio');
+                        const day = button.getAttribute('data-day');
+                        playIntensiveSound(audioFile, button, day);
+                    });
+                });
+            }
+        }
+        
+        // ========== FUNÇÕES DO MODAL DE COMPRA ==========
+        
+        // Mostrar modal de compra com conteúdo específico
+        function showPurchaseModal(type) {
+            const modalData = getPurchaseModalData(type);
+            
+            // Atualizar conteúdo do modal
+            purchaseIcon.textContent = modalData.icon;
+            purchaseTitle.textContent = modalData.title;
+            purchaseDescription.innerHTML = modalData.description;
+            
+            // Atualizar preço
+            modalPriceAmount.textContent = modalData.price.amount;
+            modalPriceCents.textContent = modalData.price.cents;
+            
+            // Atualizar features se necessário
+            const featuresContainer = document.getElementById('purchaseFeatures');
+            featuresContainer.innerHTML = modalData.features.map(feature => 
+                `<span class="purchase-feature">${feature}</span>`
+            ).join('');
+            
+            // Configurar botão de compra
+            buyButton.onclick = () => handlePurchase(type);
+            
+            // Mostrar modal
+            purchaseModal.classList.add('active');
+        }
+        
+        // Obter dados do modal baseado no tipo
+        function getPurchaseModalData(type) {
+            const modalData = {
+                intensive: {
+                    icon: '🚀',
+                    title: 'PROTOCOLO INTENSIVO - ACESSO TOTAL',
+                    description: '<p><strong>🚀 LIBERA TODO O APLICATIVO</strong></p><p>✅ Protocolo Intensivo de 7 dias<br>✅ WhatsApp com Dra. Fabiana<br>✅ Sons do Sono<br>✅ Todas as funcionalidades presentes e futuras</p>',
+                    features: ['🎯 ACESSO TOTAL', '💬 WhatsApp Dra.', '🌙 Sons do Sono', '⚡ Tudo Liberado'],
+                    price: { amount: '29', cents: ',90' }
+                },
+                sleep: {
+                    icon: '💎',
+                    title: 'PLANO PLUS',
+                    description: '<p><strong>💎 Plano Plus Completo</strong></p><p>✅ WhatsApp direto com Dra. Fabiana<br>✅ Sons especiais para dormir contra zumbido<br>✅ Suporte prioritário</p>',
+                    features: ['💬 WhatsApp Dra.', '🌙 Sons do Sono', '⭐ Suporte Priority'],
+                    price: { amount: '19', cents: ',90' }
+                }
+            };
+            
+            return modalData[type];
+        }
+        
+        // Tratar compra e redirecionar
+        function handlePurchase(type) {
+            const urls = {
+                intensive: 'https://lastlink.com/p/C746AC756/checkout-payment/?src=planointensivoapp', // R$ 29,90 - LIBERA TUDO
+                sleep: 'https://lastlink.com/p/C4A4DE49A/checkout-payment/?src=planoplusapp' // R$ 19,90 - WhatsApp + Sons do Sono
+            };
+            
+            // Redirecionar para URL apropriada
+            window.open(urls[type], '_blank');
+            
+            // Fechar modal
+            purchaseModal.classList.remove('active');
+        }
+        
+        // ========== FUNÇÕES DE PERMISSÕES ==========
+        
+        // Configurar interface baseado nas permissões do usuário
+        function configureUserInterface(userData) {
+            // Mostrar/esconder funcionalidades baseado nas permissões
+            configureSpecialCards(userData);
+            
+            // Log das permissões para debug
+            console.log('👤 Usuário:', userData.nome);
+            console.log('📦 Plano Efetivo:', userData.planoEfetivo);
+            console.log('🔑 Permissões:', userData.permissoes);
+            console.log('💳 Compras:', userData.compras);
+        }
+        
+        // Configurar cards especiais baseado nas permissões
+        function configureSpecialCards(userData) {
+            const intensiveCard = document.querySelector('.intensive-card');
+            const sleepCard = document.querySelector('.sleep-card');
+            const intensiveButton = document.querySelector('.intensive-button');
+            const sleepButton = document.querySelector('.sleep-button');
+            
+            // Protocolo Intensivo - Sempre mostra "Acessar" para atrair cliques
+            if (userData.temProtocoloIntensivo) {
+                // Usuário tem acesso REAL
+                intensiveButton.innerHTML = '✅ ACESSO TOTAL LIBERADO';
+                intensiveButton.style.background = 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)';
+                intensiveCard.style.border = '3px solid #fbbf24';
+                intensiveCard.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.3)';
+            } else {
+                // Usuário NÃO tem acesso - mas botão finge que sim para atrair clique
+                intensiveButton.innerHTML = '🚀 Acessar Protocolo Intensivo';
+                intensiveButton.style.background = '';
+                intensiveCard.style.border = '';
+                intensiveCard.style.boxShadow = '';
+            }
+            
+            // Sons do Sono - Sempre mostra "Acessar" para atrair cliques
+            if (userData.temSonsSono || userData.temProtocoloIntensivo) {
+                // Usuário tem acesso REAL
+                sleepButton.innerHTML = '✅ Acessar Sons do Sono';
+                sleepButton.style.background = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)';
+                sleepCard.style.border = '2px solid #3b82f6';
+            } else {
+                // Usuário NÃO tem acesso - mas botão finge que sim para atrair clique
+                sleepButton.innerHTML = '🌙 Acessar Sons do Sono';
+                sleepButton.style.background = '';
+                sleepCard.style.border = '';
+            }
+        }
+        
+        // Verificar se usuário tem permissão específica
+        function hasPermission(permission) {
+            return currentUser && 
+                   currentUser.permissoes && 
+                   currentUser.permissoes.includes(permission);
+        }
+        
+        // Verificar se usuário tem WhatsApp
+        function hasWhatsAppAccess() {
+            return currentUser && currentUser.temWhatsApp === true;
+        }
+        
+        // ========== FUNÇÕES PRINCIPAIS ==========
+
+        // Seleção de terapia
+        function selectTherapy(therapy) {
+            selectedTherapy = therapy;
+            
+            // Atualizar botões
+            therapyButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-therapy="${therapy}"]`).classList.add('active');
+            
+            // Mostrar/esconder controle de frequência
+            if (therapy === 'frequency-matching') {
+                frequencyControl.classList.add('active');
+            } else {
+                frequencyControl.classList.remove('active');
+            }
+        }
+
+        // Controle de reprodução
+        async function togglePlayback() {
+            if (isPlaying) {
+                stopAudio();
+            } else {
+                // Verificar se deve mostrar aviso
+                if (shouldShowAudioWarning()) {
+                    audioWarningModal.classList.add('active');
+                } else {
+                    await startAudio();
+                }
+            }
+        }
+
+        async function startAudio() {
+            try {
+                await Tone.start();
+                
+                // Mostrar botão de marcar como concluído quando começar a tocar
+                completeSessionButton.style.display = 'inline-block';
+                
+                // Usar arquivos de áudio MP3
+                await playAudioFile();
+                
+                isPlaying = true;
+                timeRemaining = duration * 60;
+                updatePlayButton();
+                startTimer();
+                
+            } catch (error) {
+                console.error('Erro ao iniciar áudio:', error);
+            }
+        }
+
+        function stopAudio() {
+            // Parar elemento de áudio HTML5
+            if (audioElement) {
+                audioElement.pause();
+                audioElement.currentTime = 0;
+                audioElement = null;
+            }
+            
+            // Parar Tone.js (fallback)
+            if (oscillator) {
+                oscillator.stop();
+                oscillator.dispose();
+                oscillator = null;
+            }
+            if (noise) {
+                noise.stop();
+                noise.dispose();
+                noise = null;
+            }
+            
+            isPlaying = false;
+            timeRemaining = 0;
+            updatePlayButton();
+            stopTimer();
+            
+            // Manter botão visível após parar (para que usuário possa marcar como concluída)
+        }
+
+        // Variável global para o áudio
+        let audioElement = null;
+        
+        async function playAudioFile() {
+            try {
+                // Parar áudio anterior se existir
+                if (audioElement) {
+                    audioElement.pause();
+                    audioElement.currentTime = 0;
+                }
+                
+                // Obter arquivo de áudio baseado no passo atual
+                const currentStep = userProgress.currentStep;
+                const stepConfig = TREATMENT_STEPS[currentStep];
+                const audioFile = stepConfig.audioFile;
+                
+                console.log(`🎵 Tocando: ${stepConfig.name}`);
+                
+                // Criar elemento de áudio
+                audioElement = new Audio(audioFile);
+                audioElement.volume = volume;
+                audioElement.loop = true; // Repetir durante a sessão
+                
+                // Tocar áudio
+                await audioElement.play();
+                
+            } catch (error) {
+                console.error('Erro ao tocar áudio:', error);
+                // Fallback para Tone.js se falhar
+                const noiseType = getNoiseTypeFallback();
+                noise = new Tone.Noise(noiseType).toDestination();
+                noise.volume.value = Tone.gainToDb(volume);
+                noise.start();
+            }
+        }
+        
+        function getNoiseTypeFallback() {
+            switch (selectedTherapy) {
+                case 'alpha-waves': return 'white';
+                case 'beta-waves': return 'pink';
+                case 'theta-waves': return 'brown';
+                default: return 'white';
+            }
+        }
+
+        // Controle de volume
+        function updateVolume() {
+            // Atualizar volume do elemento de áudio HTML5
+            if (audioElement) {
+                audioElement.volume = volume;
+            }
+            
+            // Atualizar volume do Tone.js (fallback)
+            const dbValue = Tone.gainToDb(volume);
+            if (oscillator) {
+                oscillator.volume.value = dbValue;
+            }
+            if (noise) {
+                noise.volume.value = dbValue;
+            }
+        }
+
+        // Timer
+        function startTimer() {
+            timer.style.display = 'block';
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    stopAudio();
+                    // Mostrar mensagem que pode marcar como concluído
+                    showError('Timer Finalizado! ⏰', 'Você pode parar de ouvir agora e marcar esta sessão como concluída.');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timer.style.display = 'none';
+        }
+        
+        // Função chamada quando sessão é completada
+        function onSessionCompleted() {
+            // Completar sessão e salvar progresso
+            completeSession();
+            
+            // Mostrar mensagem de parabenização
+            const currentStep = userProgress.currentStep;
+            const stepConfig = TREATMENT_STEPS[currentStep];
+            const stepProgress = userProgress.steps[currentStep];
+            
+            if (!stepProgress.isCompleted) {
+                const remainingSessions = stepConfig.sessions - stepProgress.completedSessions;
+                showError('Sessão Concluída! ✅', `Parabéns! Você completou mais uma sessão.\n\nFaltam ${remainingSessions} sessões para completar este passo.`);
+            }
+        }
+
+        // Funções de atualização da UI
+        function updatePlayButton() {
+            if (isPlaying) {
+                playButton.classList.remove('paused');
+                playButton.classList.add('playing');
+                playIcon.textContent = '⏸';
+            } else {
+                playButton.classList.remove('playing');
+                playButton.classList.add('paused');
+                playIcon.textContent = '▶';
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateVolumeDisplay() {
+            volumeValue.textContent = `${Math.round(volume * 100)}%`;
+        }
+
+        function updateDurationDisplay() {
+            durationValue.textContent = `${duration} min`;
+            // Não permitir mudança de duração durante o plano de tratamento
+            durationSlider.disabled = true;
+            durationSlider.style.opacity = '0.6';
+        }
+        
+        // ========== FUNÇÕES DOS SONS DO SONO ==========
+        
+        // Estado dos sons do sono
+        let currentSleepAudio = null;
+        let currentSleepButton = null;
+        let sleepSoundVolume = 0.3;
+        
+        // Tocar som do sono
+        function playSleepSound(audioFile, button) {
+            try {
+                // Parar som anterior se existir
+                if (currentSleepAudio) {
+                    currentSleepAudio.pause();
+                    currentSleepAudio.currentTime = 0;
+                }
+                
+                // Resetar botão anterior
+                if (currentSleepButton) {
+                    currentSleepButton.textContent = '▶️ Reproduzir';
+                    currentSleepButton.style.background = '';
+                }
+                
+                // Se o mesmo botão foi clicado, apenas parar
+                if (currentSleepButton === button) {
+                    currentSleepAudio = null;
+                    currentSleepButton = null;
+                    return;
+                }
+                
+                // Criar novo áudio
+                currentSleepAudio = new Audio(audioFile);
+                currentSleepAudio.volume = sleepSoundVolume;
+                currentSleepAudio.loop = true;
+                currentSleepButton = button;
+                
+                // Atualizar botão
+                button.textContent = '⏸️ Pausar';
+                button.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
+                
+                // Event listeners para controle
+                currentSleepAudio.addEventListener('ended', () => {
+                    resetSleepButton(button);
+                });
+                
+                currentSleepAudio.addEventListener('error', (e) => {
+                    console.error('Erro ao carregar áudio:', audioFile, e);
+                    showError('Erro de Áudio', 'Não foi possível reproduzir este som. Verifique se o arquivo existe.');
+                    resetSleepButton(button);
+                });
+                
+                // Reproduzir
+                currentSleepAudio.play();
+                
+            } catch (error) {
+                console.error('Erro ao reproduzir som do sono:', error);
+                showError('Erro', 'Não foi possível reproduzir este som.');
+                resetSleepButton(button);
+            }
+        }
+        
+        // Parar todos os sons do sono
+        function stopAllSleepSounds() {
+            if (currentSleepAudio) {
+                currentSleepAudio.pause();
+                currentSleepAudio.currentTime = 0;
+                currentSleepAudio = null;
+            }
+            
+            if (currentSleepButton) {
+                resetSleepButton(currentSleepButton);
+                currentSleepButton = null;
+            }
+        }
+        
+        // Resetar botão
+        function resetSleepButton(button) {
+            button.textContent = '▶️ Reproduzir';
+            button.style.background = '';
+        }
+        
+        // Atualizar volume dos sons do sono
+        function updateSleepVolume(volume) {
+            sleepSoundVolume = volume;
+            if (currentSleepAudio) {
+                currentSleepAudio.volume = volume;
+            }
+        }
+        
+        // ========== FUNÇÕES DO PROTOCOLO INTENSIVO ==========
+        
+        // Estado dos sons intensivos
+        let currentIntensiveAudio = null;
+        let currentIntensiveButton = null;
+        let intensiveSoundVolume = 0.3;
+        
+        // Tocar som intensivo
+        function playIntensiveSound(audioFile, button, day) {
+            try {
+                // Parar som anterior se existir
+                if (currentIntensiveAudio) {
+                    currentIntensiveAudio.pause();
+                    currentIntensiveAudio.currentTime = 0;
+                }
+                
+                // Resetar botão anterior
+                if (currentIntensiveButton) {
+                    currentIntensiveButton.textContent = '▶️ Reproduzir';
+                    currentIntensiveButton.style.background = '';
+                    currentIntensiveButton.parentElement.classList.remove('playing');
+                }
+                
+                // Se o mesmo botão foi clicado, apenas parar
+                if (currentIntensiveButton === button) {
+                    currentIntensiveAudio = null;
+                    currentIntensiveButton = null;
+                    return;
+                }
+                
+                // Criar novo áudio - duração de 1 minuto
+                currentIntensiveAudio = new Audio(audioFile);
+                currentIntensiveAudio.volume = intensiveSoundVolume;
+                currentIntensiveAudio.loop = false; // Não fazer loop - apenas 1 minuto
+                currentIntensiveButton = button;
+                
+                // Atualizar botão e item
+                button.textContent = '⏸️ Pausar';
+                button.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
+                button.parentElement.classList.add('playing');
+                
+                // Event listeners para controle
+                currentIntensiveAudio.addEventListener('ended', () => {
+                    resetIntensiveButton(button);
+                    // Mostrar mensagem de conclusão do dia
+                    showError(`Dia ${day} Concluído! ✅`, 'Áudio intensivo finalizado. Você pode repetir amanhã ou passar para o próximo dia.');
+                });
+                
+                currentIntensiveAudio.addEventListener('error', (e) => {
+                    console.error('Erro ao carregar áudio intensivo:', audioFile, e);
+                    showError('Erro de Áudio', 'Não foi possível reproduzir este som intensivo. Verifique se o arquivo existe.');
+                    resetIntensiveButton(button);
+                });
+                
+                // Reproduzir
+                currentIntensiveAudio.play();
+                
+                // Auto-parar após 1 minuto (60 segundos) como segurança
+                setTimeout(() => {
+                    if (currentIntensiveAudio && !currentIntensiveAudio.paused) {
+                        currentIntensiveAudio.pause();
+                        resetIntensiveButton(button);
+                        showError(`Dia ${day} Concluído! ✅`, 'Sessão intensiva de 1 minuto finalizada com sucesso!');
+                    }
+                }, 60000); // 60 segundos
+                
+            } catch (error) {
+                console.error('Erro ao reproduzir som intensivo:', error);
+                showError('Erro', 'Não foi possível reproduzir este som intensivo.');
+                resetIntensiveButton(button);
+            }
+        }
+        
+        // Parar todos os sons intensivos
+        function stopAllIntensiveSounds() {
+            if (currentIntensiveAudio) {
+                currentIntensiveAudio.pause();
+                currentIntensiveAudio.currentTime = 0;
+                currentIntensiveAudio = null;
+            }
+            
+            if (currentIntensiveButton) {
+                resetIntensiveButton(currentIntensiveButton);
+                currentIntensiveButton = null;
+            }
+        }
+        
+        // Resetar botão intensivo
+        function resetIntensiveButton(button) {
+            button.textContent = '▶️ Reproduzir';
+            button.style.background = '';
+            button.parentElement.classList.remove('playing');
+        }
+        
+        // Atualizar volume dos sons intensivos
+        function updateIntensiveVolume(volume) {
+            intensiveSoundVolume = volume;
+            if (currentIntensiveAudio) {
+                currentIntensiveAudio.volume = volume;
+            }
+        }
+    </script>
+</body>
+</html>
